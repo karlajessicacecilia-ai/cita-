@@ -178,7 +178,14 @@ const run = e => {
   } while (++k < 30 && x < yr.right + 16 && x + w > yr.left - 16 && y < yr.bottom + 16 && y + h > yr.top - 16);
   no.style.left = x + 'px'; no.style.top = y + 'px';
 };
-no.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') run(); });
+// Se escapa cuando el cursor se acerca, sin necesidad de picarle
+let last = 0;
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse' || !$('#s1').classList.contains('on') || no.style.display === 'none') return;
+  const r = no.getBoundingClientRect(), m = 70;
+  const cerca = e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
+  if (cerca && performance.now() - last > 150) { last = performance.now(); run(); }
+});
 no.addEventListener('pointerdown', run);
 no.addEventListener('click', run);
 yes.addEventListener('click', () => { no.style.display = 'none'; go(2); });
