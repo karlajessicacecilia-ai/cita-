@@ -173,7 +173,7 @@ const no = $('#no'), yes = $('#yes');
 const graciosas = ['Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 const frases = ['¿Segura?','Piénsalo bien','Casi, casi','Nop','Mejor di que sí','No me alcanzas','Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 let tries = 0;
-let tocoNo = 0;
+let tocoNo = -1e9;
 const run = e => {
   if (e) e.preventDefault();
   tocoNo = performance.now();
