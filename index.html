@@ -277,10 +277,12 @@ $('#go5').addEventListener('click', async () => {
   enviando = true; $('#go5').textContent = 'Enviando…'; $('#e4').textContent = '';
   try { sessionStorage.setItem('cita', JSON.stringify(rows)); } catch {}
   const f = document.createElement('form');
-  f.method = 'POST'; f.action = 'https://formsubmit.co/' + CORREO; f.style.display = 'none';
-  const campos = {_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', _next: location.origin + location.pathname + '?enviado=1', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)};
+  if (!document.querySelector('iframe[name=envio]')) { const fr = document.createElement('iframe'); fr.name = 'envio'; fr.title = 'envío'; fr.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden'; document.body.append(fr); }
+  f.method = 'POST'; f.action = 'https://formsubmit.co/' + CORREO; f.target = 'envio'; f.style.display = 'none';
+  const campos = {_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)};
   for (const [k, v] of Object.entries(campos)) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
   document.body.append(f); f.submit();
+  setTimeout(() => { enviando = false; $('#go5').textContent = 'Enviar mi respuesta'; go(5); }, 300);
 });
 }
 </script>
