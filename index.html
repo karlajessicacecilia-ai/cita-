@@ -159,7 +159,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 
 // El "No" que se escapa
 const no = $('#no'), yes = $('#yes');
-const frases = ['No','¿Segura?','Piénsalo bien','Casi','Otra vez','Nop','Mejor di que sí','No me alcanzas'];
+const frases = ['No','¿Segura?','Piénsalo bien','Casi','Otra vez','Nop','Mejor di que sí','No me alcanzas','Te invito el postre'];
 let tries = 0;
 const run = e => {
   if (e) e.preventDefault();
@@ -181,23 +181,14 @@ const run = e => {
 // Se escapa cuando el cursor se acerca, sin necesidad de picarle
 let last = 0;
 document.addEventListener('pointermove', e => {
-  if (!$('#s1').classList.contains('on') || no.style.display === 'none') return;
-  const r = no.getBoundingClientRect(), m = e.pointerType === 'mouse' ? 70 : 110;
+  if (e.pointerType !== 'mouse' || !$('#s1').classList.contains('on') || no.style.display === 'none') return;
+  const r = no.getBoundingClientRect(), m = 70;
   const cerca = e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m;
   if (cerca && performance.now() - last > 150) { last = performance.now(); run(); }
 });
 no.addEventListener('pointerdown', run);
-// En celular: si el dedo toca cerca, se escapa; y después del primer intento se mueve solo
-document.addEventListener('pointerdown', e => {
-  if (e.pointerType === 'mouse' || e.target === no || !$('#s1').classList.contains('on') || no.style.display === 'none') return;
-  const r = no.getBoundingClientRect(), m = 110;
-  if (e.clientX > r.left - m && e.clientX < r.right + m && e.clientY > r.top - m && e.clientY < r.bottom + m) run();
-});
-let solo = null;
-const arrancar = () => { if (!solo && matchMedia('(pointer: coarse)').matches) solo = setInterval(() => { if (no.style.display === 'none' || !$('#s1').classList.contains('on')) return clearInterval(solo); run(); tries--; }, 1100); };
-no.addEventListener('pointerdown', arrancar);
-document.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && tries > 0) arrancar(); });
-no.addEventListener('click', run);
+
+no.addEventListener('click', e => { e.preventDefault(); if (e.detail === 0) run(); });
 yes.addEventListener('click', () => { no.style.display = 'none'; go(2); });
 
 // Plan
