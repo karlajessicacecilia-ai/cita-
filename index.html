@@ -159,12 +159,13 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 
 // El "No" que se escapa
 const no = $('#no'), yes = $('#yes');
-const frases = ['No','¿Segura?','Piénsalo bien','Casi','Otra vez','Nop','Mejor di que sí','No me alcanzas','Te invito el postre'];
+const frases = ['¿Segura?','Piénsalo bien','Casi, casi','Nop','Mejor di que sí','No me alcanzas','Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 let tries = 0;
 const run = e => {
   if (e) e.preventDefault();
   tries++;
-  no.textContent = frases[tries % frases.length];
+  let t; do { t = frases[(Math.random() * frases.length) | 0]; } while (t === no.textContent);
+  no.textContent = t;
   if (!no.classList.contains('run')) {
     const r = no.getBoundingClientRect();
     no.style.left = r.left + 'px'; no.style.top = r.top + 'px'; no.style.width = 'auto';
