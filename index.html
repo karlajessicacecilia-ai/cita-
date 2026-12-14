@@ -280,17 +280,26 @@ $('#go5').addEventListener('click', async () => {
   if (PREVIEW) return go(5);
   enviando = true; $('#go5').textContent = 'Enviando…'; $('#e4').textContent = '';
   const datos = {_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)};
-  const envio = fetch('https://formsubmit.co/ajax/' + CORREO, {
-    method: 'POST', keepalive: true,
-    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-    body: JSON.stringify(datos)
-  }).then(r => r.json().catch(() => ({})).then(j => r.ok && String(j.success) !== 'false'));
-  // Espera la confirmación; si FormSubmit tarda más de 5 s, el envío sigue solo y mostramos la pantalla final
-  const espera = new Promise(res => setTimeout(() => res('tarde'), 5000));
-  const r = await Promise.race([envio.catch(() => false), espera]);
-  enviando = false; $('#go5').textContent = 'Enviar mi respuesta';
-  if (r === false) return $('#e4').textContent = 'No se pudo enviar. Revisa tu internet e inténtalo otra vez.';
-  go(5);
+  // 1) Intento rápido por AJAX
+  let ok = false;
+  try {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 10000);
+    const r = await fetch('https://formsubmit.co/ajax/' + CORREO, {
+      method: 'POST', signal: ctl.signal,
+      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+      body: JSON.stringify(datos)
+    });
+    clearTimeout(tm);
+    const j = await r.json().catch(() => ({}));
+    ok = r.ok && String(j.success) === 'true';
+  } catch {}
+  if (ok) { enviando = false; $('#go5').textContent = 'Enviar mi respuesta'; return go(5); }
+  // 2) Si falla, se manda con el formulario normal (pasa por FormSubmit y regresa aquí)
+  try { sessionStorage.setItem('cita', JSON.stringify(rows)); } catch {}
+  const f = document.createElement('form');
+  f.method = 'POST'; f.action = 'https://formsubmit.co/' + CORREO; f.style.display = 'none';
+  for (const [k, v] of Object.entries({...datos, _next: location.origin + location.pathname + '?enviado=1'})) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+  document.body.append(f); f.submit();
 });
 }
 </script>
