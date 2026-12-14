@@ -150,6 +150,8 @@ fieldset{border:0;margin:0 0 6px;padding:0}
 <script>
 {
 const CORREO = "karlajessicacecilia@gmail.com";
+// Clave de Web3Forms (si está vacía se usa FormSubmit)
+const W3KEY = "";
 const $ = s => document.querySelector(s);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -171,8 +173,10 @@ const no = $('#no'), yes = $('#yes');
 const graciosas = ['Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 const frases = ['¿Segura?','Piénsalo bien','Casi, casi','Nop','Mejor di que sí','No me alcanzas','Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 let tries = 0;
+let tocoNo = 0;
 const run = e => {
   if (e) e.preventDefault();
+  tocoNo = performance.now();
   tries++;
   const t = frases[(tries - 1) % frases.length];
   no.textContent = t;
@@ -182,6 +186,7 @@ const run = e => {
     const r = no.getBoundingClientRect();
     no.style.left = r.left + 'px'; no.style.top = r.top + 'px'; no.style.width = 'auto';
     no.classList.add('run');
+    const hueco = document.createElement('span'); hueco.style.cssText = 'flex:1'; hueco.setAttribute('aria-hidden','true'); no.after(hueco);
   }
   const w = no.offsetWidth, h = no.offsetHeight, pad = 14, yr = yes.getBoundingClientRect();
   let x, y, k = 0;
@@ -202,7 +207,7 @@ document.addEventListener('pointermove', e => {
 no.addEventListener('pointerdown', run);
 
 no.addEventListener('click', e => { e.preventDefault(); if (e.detail === 0) run(); });
-yes.addEventListener('click', () => { no.style.display = 'none'; go(2); });
+yes.addEventListener('click', e => { if (performance.now() - tocoNo < 800) return e.preventDefault(); no.style.display = 'none'; go(2); });
 
 // Plan
 const radios = [...document.querySelectorAll('input[name=plan]')];
@@ -280,6 +285,21 @@ $('#go5').addEventListener('click', async () => {
   if (PREVIEW) return go(5);
   enviando = true; $('#go5').textContent = 'Enviando…'; $('#e4').textContent = '';
   const datos = {_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)};
+  if (W3KEY) {
+    let ok = false, msg = '';
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify({access_key: W3KEY, subject: '¡Dijo que sí a la cita!', from_name: 'Invitación a la cita', Respuesta: datos.Respuesta, ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)})
+      });
+      const j = await r.json().catch(() => ({}));
+      ok = r.ok && j.success === true; msg = j.message || '';
+    } catch {}
+    enviando = false; $('#go5').textContent = 'Enviar mi respuesta';
+    if (ok) return go(5);
+    return $('#e4').textContent = 'No se pudo enviar. Revisa tu internet e inténtalo otra vez.';
+  }
   // 1) Intento rápido por AJAX
   let ok = false;
   try {
