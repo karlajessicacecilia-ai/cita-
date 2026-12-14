@@ -40,6 +40,9 @@ h2{font-size:clamp(34px,9vw,52px)}
 .row{display:flex;gap:12px;margin-top:8px}
 .row .btn{flex:1}
 .no.run{position:fixed;z-index:5;flex:none;width:auto;transition:left .22s ease,top .22s ease}
+.no.chiste{background:var(--sun);color:#5a1a0c;box-shadow:none;font-weight:800;font-size:19px}
+.no.wig{animation:wig .5s ease}
+@keyframes wig{20%{rotate:-8deg;scale:1.12}45%{rotate:7deg}70%{rotate:-4deg}100%{rotate:0deg;scale:1}}
 .back{background:none;border:0;color:var(--soft);cursor:pointer;height:44px;padding:0;margin-top:10px;font-weight:500}
 .photo{margin:26px 0 30px;transform:rotate(-2deg);background:#fffaf3;padding:10px 10px 0;border-radius:4px}
 .photo img{width:100%;display:block;border-radius:2px}
@@ -102,11 +105,17 @@ fieldset{border:0;margin:0 0 6px;padding:0}
     <h2>¿A dónde quieres ir?</h2>
     <p class="sub">Escoge el plan que más se te antoje.</p>
     <fieldset id="opts">
-      <label class="opt"><input type="radio" name="plan" value="Ir a una cabina de fotos">Ir a una cabina de fotos</label>
-      <label class="opt"><input type="radio" name="plan" value="Ir a comer">Ir a comer</label>
-      <div class="extra" id="xComer"><label for="antojo">¿Qué se te antoja?</label><input class="txt" id="antojo" placeholder="Sushi, tacos, pizza…" maxlength="80"></div>
       <label class="opt"><input type="radio" name="plan" value="Ir al cine">Ir al cine</label>
-      <label class="opt"><input type="radio" name="plan" value="Ir a patinar">Ir a patinar</label>
+      <label class="opt"><input type="radio" name="plan" value="Salir a comer">Salir a comer</label>
+      <div class="extra" id="xComer"><label for="antojo">¿Qué se te antoja?</label><input class="txt" id="antojo" placeholder="Sushi, tacos, pizza…" maxlength="80"></div>
+      <label class="opt"><input type="radio" name="plan" value="Tomarnos fotos en una cabina de fotos">Tomarnos fotos en una cabina de fotos</label>
+      <label class="opt"><input type="radio" name="plan" value="Patinar en hielo">Patinar en hielo</label>
+      <label class="opt"><input type="radio" name="plan" value="Ir a un arcade">Ir a un arcade</label>
+      <label class="opt"><input type="radio" name="plan" value="Ir a un lugar para jugar videojuegos">Ir a un lugar para jugar videojuegos</label>
+      <label class="opt"><input type="radio" name="plan" value="Ir a un café de juegos de mesa">Ir a un café de juegos de mesa</label>
+      <label class="opt"><input type="radio" name="plan" value="Pintar un cuadro o hacer cerámica">Pintar un cuadro o hacer cerámica</label>
+      <label class="opt"><input type="radio" name="plan" value="Hacer un pícnic">Hacer un pícnic</label>
+      <label class="opt"><input type="radio" name="plan" value="Caminar por la ciudad">Caminar por la ciudad</label>
       <label class="opt"><input type="radio" name="plan" value="Otra opción">Otra opción</label>
       <div class="extra" id="xOtra"><label for="otra">¿A dónde te gustaría ir?</label><input class="txt" id="otra" placeholder="Escríbelo aquí" maxlength="100"></div>
     </fieldset>
@@ -159,13 +168,16 @@ document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', 
 
 // El "No" que se escapa
 const no = $('#no'), yes = $('#yes');
+const graciosas = ['Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 const frases = ['¿Segura?','Piénsalo bien','Casi, casi','Nop','Mejor di que sí','No me alcanzas','Te invito el postre','Error 404: "No" no encontrado','Bueno, me voy a la esquina','Sigue intentando… o no'];
 let tries = 0;
 const run = e => {
   if (e) e.preventDefault();
   tries++;
-  let t; do { t = frases[(Math.random() * frases.length) | 0]; } while (t === no.textContent);
+  const t = frases[(tries - 1) % frases.length];
   no.textContent = t;
+  no.classList.toggle('chiste', graciosas.includes(t));
+  if (graciosas.includes(t)) { no.classList.remove('wig'); void no.offsetWidth; no.classList.add('wig'); }
   if (!no.classList.contains('run')) {
     const r = no.getBoundingClientRect();
     no.style.left = r.left + 'px'; no.style.top = r.top + 'px'; no.style.width = 'auto';
@@ -196,9 +208,9 @@ yes.addEventListener('click', () => { no.style.display = 'none'; go(2); });
 const radios = [...document.querySelectorAll('input[name=plan]')];
 const plan = () => radios.find(r => r.checked)?.value;
 radios.forEach(r => r.addEventListener('change', () => {
-  $('#xComer').classList.toggle('on', plan() === 'Ir a comer');
+  $('#xComer').classList.toggle('on', plan() === 'Salir a comer');
   $('#xOtra').classList.toggle('on', plan() === 'Otra opción');
-  if (plan() === 'Ir a comer') $('#antojo').focus();
+  if (plan() === 'Salir a comer') $('#antojo').focus();
   if (plan() === 'Otra opción') $('#otra').focus();
   $('#e3').textContent = '';
 }));
@@ -262,7 +274,7 @@ $('#go5').addEventListener('click', async () => {
   if (p === 'Otra opción') p = $('#otra').value.trim();
   const ant = $('#antojo').value.trim();
   const fecha = new Intl.DateTimeFormat('es-MX', {weekday:'long', day:'numeric', month:'long'}).format(dia);
-  const rows = [['Plan', p], ...(plan() === 'Ir a comer' && ant ? [['Antojo', ant]] : []), ['Día', fecha], ['Hora', fh(hora)]];
+  const rows = [['Plan', p], ...(plan() === 'Salir a comer' && ant ? [['Antojo', ant]] : []), ['Día', fecha], ['Hora', fh(hora)]];
   const sum = $('#sum'); sum.textContent = '';
   rows.forEach(([k, v]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('strong'); a.textContent = k; b.textContent = v; d.append(a, b); sum.append(d); });
   if (PREVIEW) return go(5);
