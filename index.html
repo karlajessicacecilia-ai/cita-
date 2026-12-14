@@ -234,6 +234,14 @@ $('#horas').addEventListener('click', e => {
   $('#horas').querySelectorAll('button').forEach(z => z.classList.toggle('sel', z === b));
 });
 
+// Al regresar después de enviar
+if (new URLSearchParams(location.search).has('enviado')) {
+  let rows = [];
+  try { rows = JSON.parse(sessionStorage.getItem('cita') || '[]'); } catch {}
+  const sum = $('#sum');
+  rows.forEach(([k, v]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('strong'); a.textContent = k; b.textContent = v; d.append(a, b); sum.append(d); });
+  go(5);
+}
 // Envío automático a mi correo
 const PREVIEW = !/github\.io$/.test(location.hostname);
 let enviando = false;
@@ -250,20 +258,12 @@ $('#go5').addEventListener('click', async () => {
   rows.forEach(([k, v]) => { const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('strong'); a.textContent = k; b.textContent = v; d.append(a, b); sum.append(d); });
   if (PREVIEW) return go(5);
   enviando = true; $('#go5').textContent = 'Enviando…'; $('#e4').textContent = '';
-  try {
-    const r = await fetch('https://formsubmit.co/ajax/' + CORREO, {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-      body: JSON.stringify({_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)})
-    });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok || String(j.success) === 'false') throw 0;
-    go(5);
-  } catch {
-    $('#e4').textContent = 'No se pudo enviar. Revisa tu internet e inténtalo otra vez.';
-  } finally {
-    enviando = false; $('#go5').textContent = 'Enviar mi respuesta';
-  }
+  try { sessionStorage.setItem('cita', JSON.stringify(rows)); } catch {}
+  const f = document.createElement('form');
+  f.method = 'POST'; f.action = 'https://formsubmit.co/' + CORREO; f.style.display = 'none';
+  const campos = {_subject: '¡Dijo que sí a la cita!', _template: 'table', _captcha: 'false', _next: location.origin + location.pathname + '?enviado=1', Respuesta: '¡Sí quiero tener una cita contigo!', ...Object.fromEntries(rows), 'Veces que intentó picarle al No': String(tries)};
+  for (const [k, v] of Object.entries(campos)) { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.append(i); }
+  document.body.append(f); f.submit();
 });
 }
 </script>
